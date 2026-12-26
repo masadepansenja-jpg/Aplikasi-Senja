@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English 900 — drill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F8FB;--card:#fff;--line:#CBD5E1;--main:#002E69;--target:#F2B705;--ok:#22B573;--bad:#B91C1C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#14213D;font:16px/1.55 'IBM Plex Sans',sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1,h2{font-family:'Fraunces',Georgia,serif;color:var(--main);margin:0 0 8px;line-height:1.25}
+h1{font-size:28px}h2{font-size:19px}
+.mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--main);border-radius:6px;padding:16px;margin:12px 0}
+.card.target{border-left-color:var(--target)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{justify-content:space-between}
+button,.btn,input{font:inherit;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--main);padding:8px 14px}
+button,.btn{cursor:pointer;text-decoration:none;display:inline-block}
+button:disabled{cursor:default;opacity:.65}
+button:focus-visible,input:focus-visible,.btn:focus-visible{outline:2px solid var(--target);outline-offset:2px}
+.chip[aria-pressed=true],.primary{background:var(--main);border-color:var(--main);color:#fff}
+.small{font-size:12px;padding:4px 10px}
+input{width:100%;margin:8px 0;color:#14213D}
+.sentence{font-size:18px;font-weight:600;margin:8px 0;white-space:pre-line}
+.feedback{border-left:4px solid var(--ok);padding:8px 12px;margin:12px 0}
+.feedback.bad{border-left-color:var(--bad)}
+.bar{display:flex;height:8px;background:#E2E8F0;border-radius:6px;overflow:hidden}
+.bar i{background:var(--ok)}.bar b{background:var(--target)}
+.unit{display:grid;grid-template-columns:52px 1fr 64px;gap:10px;align-items:center;margin:10px 0}
+.unit small{display:block;font-size:13px}
+.right{text-align:right}
+del{color:var(--bad);font-weight:600}
+ins{color:#0B6B45;font-weight:600;text-decoration:underline}
+</style>
+</head>
+<body>
+<main>
+<header class="row between">
+  <h1>English 900 — drill</h1>
+  <a class="btn small" href="./index.html">Balik ke beranda</a>
+</header>
+<div id="app"></div>
+<noscript>Butuh JavaScript buat jalan.</noscript>
+</main>
+<script>
+'use strict';
+// q(id, tugas, konteks, jawaban, strict)
+// {a|b} = pilihan yang sama-sama diterima, {x|} = boleh ditulis boleh nggak. Varian pertama jadi kunci yang ditampilkan.
+const expand=t=>{const m=t.match(/\{([^{}]*)\}/);return m?m[1].split('|').flatMap(o=>expand(t.slice(0,m.index)+o+t.slice(m.index+m[0].length))):[t];};
+const q=(id,p,s,a,strict)=>({id,unit:id.split('-')[0],p,s,a:[].concat(a).flatMap(expand),strict:!!strict});
+const BANK=[
+q('U01-01','Jam 8 pagi ketemu Pak Hall. Sapa, lalu tanya kabarnya.','',['Good morning, Mr. Hall. How are you{| today}?']),
+q('U01-02','Jam 3 sore. Sapa Bu Kim (sudah menikah), lalu tanya kabarnya.','',['Good afternoon, Mrs. Kim. How are you{| today}?']),
+q('U01-03','Jawab, lalu tanya balik.','How are you?',["{I'm |}very well, {thank you|thanks}. {And you|How are you}?"]),
+q('U01-04','Tanyakan kabar ibunya lawan bicara.','',['How is your mother?']),
+q('U01-05','Jawab: dia (perempuan) lumayan baik. Pakai "pretty".','How is your sister?',["She's pretty well{|, thank you|, thanks}."]),
+q('U01-06','Pastikan orang di depanmu itu Miss Young.','',['Are you Miss Young?','Excuse me, are you Miss Young?']),
+q('U01-07','Kamu bukan Tom, kamu John. Jawab lengkap.','Are you Tom?',["No, {I'm not|I am not}. {I'm|My name is} John."],true),
+q('U01-08','Pamit: selamat tinggal, sampai nanti malam.','',['{Good-bye|Bye}. See you tonight.']),
+q('U01-09','Pamit: sampai ketemu lagi nanti (bukan besok).','',['See you {later|later on}.']),
+q('U01-10','Perkenalkan dirimu sebagai Rina, lalu bilang selamat malam (baru datang).','',['Good evening. {My name is|I am} Rina.']),
+
+q('U02-01','Terjemahkan: "Silakan masuk dan duduk."','',['{Please come in and sit down|Come in and sit down, please}.']),
+q('U02-02','Terjemahkan: "Tolong jangan buka bukumu."','',["{Please don't open your book|Don't open your book, please}."]),
+q('U02-03','Ajak istirahat. Pakai "take a break".','',["Let's take a break."]),
+q('U02-04','Terjemahkan: "Sudah waktunya mulai pelajaran." (begin the lesson)','',["It's time to {begin|start} the lesson."]),
+q('U02-05','Jawab positif, lengkap.','Do you understand?',['Yes, I {do|understand}.','Yes, I do understand.']),
+q('U02-06','Terjemahkan: "Sekarang baca, ya." (pakai please)','',['{Now read, please|Read now, please|Now please read}.']),
+q('U02-07','Guru minta murid berdiri dan menutup buku. Tulis perintahnya, sopan.','',['{Please stand up and close your book|Stand up and close your book, please|Please stand up and close your books|Stand up and close your books, please}.']),
+q('U02-08','Terjemahkan: "Jangan duduk di situ." (there)','',["{Please |}don't sit there."]),
+q('U02-09','Terjemahkan: "Apakah kamu paham pertanyaannya?"','',['Do you understand the question?']),
+q('U02-10','Terjemahkan: "Dengarkan dulu, jangan diulang." (first, repeat)','',["{Listen first|First listen}. Don't repeat{| it}."]),
+
+q('U03-01','Jawab pakai kalimat utuh.','What is that? (kursi, jauh)',['{That is|It is} a chair.']),
+q('U03-02','Tunjuk benda di tanganmu: "Ini sebuah payung."','',['This is an umbrella.']),
+q('U03-03','Tanya: itu peta atau bukan? (jauh, map)','',['Is that a map?']),
+q('U03-04','Jawab negatif, lalu betulkan: itu pulpen.','Is this a pencil?',["No, {it isn't|it is not}. It's a pen."],true),
+q('U03-05','Tanya lokasi kamusnya (dictionary).','',['Where is the dictionary?']),
+q('U03-06','Jawab lengkap.','Where is the dictionary? (di bawah meja, desk)',["{It's|The dictionary is} under the desk."]),
+q('U03-07','Terjemahkan: "Ada sebuah apel di dalam tas." (mulai dengan "There")','',["There's an apple in the bag."]),
+q('U03-08','Terjemahkan: "Kamar mandinya di lantai tiga." (restroom)','',['The restroom is on the third floor.']),
+q('U03-09','Jawab: di ruang 205 (tulis angkanya).','Where is Mr. Lee?',["{He's|Mr. Lee is} in room 205."]),
+q('U03-10','Tanya: "Apa yang ada di atas kursi itu?"','',["What's on {that|the} chair?"]),
+
+q('U04-01','Ubah seluruhnya ke jamak.','That box is on the floor.',['Those boxes are on the floor.']),
+q('U04-02','Ubah ke jamak.','Is this an apple?',['Are these apples?']),
+q('U04-03','Tanya lokasi kunci-kuncimu (keys).','',['Where are my keys?']),
+q('U04-04','Jawab: di dalam tasmu. Pakai "They".','Where are my keys?',["They're in your bag."]),
+q('U04-05','Jawab singkat negatif.','Are those your books?',["No, {they aren't|they're not}."],true),
+q('U04-06','Jawab singkat positif (kamu dan temanmu).','Are you and Dodi students?',['Yes, we are.'],true),
+q('U04-07','Terjemahkan: "Itu bukan kursi kami." (jauh, jamak)','',["Those aren't our chairs."]),
+q('U04-08','Terjemahkan: "Ada tiga pulpen di atas meja." (desk)','',['There are three pens on the {desk|table}.']),
+q('U04-09','Terjemahkan: "Orang-orang itu dokter." (orang = people)','',['Those people are doctors.']),
+q('U04-10','Ubah jadi kalimat negatif jamak.','He is a policeman. (mereka)',["They aren't policemen."]),
+
+q('U05-01','Terjemahkan: "Ayahku seorang dokter."','',['My father is a doctor.']),
+q('U05-02','Terjemahkan: "Kedua saudara perempuannya (dia laki-laki) perawat."','',['{His two sisters|Both of his sisters|Both his sisters} are nurses.']),
+q('U05-03','Tanya pekerjaan perempuan itu. Mulai dengan "What".','',["{What does she do|What's her job}?"]),
+q('U05-04','Terjemahkan: "Ini mobil Pak Green."','',["This is Mr. Green's car."]),
+q('U05-05','Terjemahkan: "Rumah mereka besar."','',['Their house is {big|large}.']),
+q('U05-06','Kenalkan Sam sebagai teman lamamu.','',['This is Sam. {He is|He\'s} an old friend of mine.','This is my old friend{|,} Sam.']),
+q('U05-07','Terjemahkan: "Dia (perempuan) bukan guru kami, dia guru mereka."','',["{She isn't|She's not} our teacher. She's their teacher.","{She isn't|She's not} our teacher, she's their teacher."]),
+q('U05-08','Tanya: apakah itu saudara laki-laki Ann?','',["Is that Ann's brother?"]),
+q('U05-09','Ubah ke jamak.','My son is an engineer. (dua anak)',['My sons are engineers.','My two sons are engineers.']),
+q('U05-10','Terjemahkan: "Nama istrinya Laura."','',["His wife's name is Laura."]),
+
+q('U06-01','Kenalkan dua orang: ke Ben, kenalkan Nina. Sebut nama Ben dulu.','',['Ben, this is Nina.']),
+q('U06-02','Sapaan formal pertama kali bertemu, ditambah bilang senang bertemu.','',['How do you do? {I am |I\'m |}{pleased|glad|happy} to meet you.']),
+q('U06-03','Balas.','How do you do?',['How do you do?']),
+q('U06-04','Permisi dulu, lalu tanya apakah dia Mr. Ford.','',['{Excuse me|Pardon me}{.|,} Are you Mr. Ford?']),
+q('U06-05','Minta lawan bicara mengulang dengan sopan.','',['{Pardon me|Pardon|Excuse me}?','{Would|Could|Can} you {say that again|repeat that}, please?']),
+q('U06-06','Terjemahkan: "Terima kasih banyak atas bukunya."','',['{Thank you very much|Thank you so much|Thanks very much} for the book.']),
+q('U06-07','Balas terima kasih dengan "sama-sama".','Thank you very much.',["You're {very |}welcome."]),
+q('U06-08','Balas dengan ungkapan 3 kata berawalan "Not".','Thanks a lot.',['Not at all.']),
+q('U06-09','Balas: senang bertemu kamu juga.',"I'm glad to meet you.",["{I'm |}{glad|pleased|happy} to meet you, too."]),
+q('U06-10','Terjemahkan: "Saya ingin Anda kenalan dengan teman saya." (want, meet)','',['I want you to meet my friend.',"{I'd|I would} like you to meet my friend."]),
+
+q('U07-01','Kemarin Minggu. Jawab hari ini hari apa.','What day is today?',["{Today is|It's} Monday."]),
+q('U07-02','Jawab: kemarin hari Jumat.','What day was yesterday?',['{Yesterday was|It was} Friday.']),
+q('U07-03','Terjemahkan: "Bulan ini Desember, bulan depan Januari."','',['This month is December{.|,|, and} Next month is January.']),
+q('U07-04','Terjemahkan: "Dia (laki-laki) tidak di sekolah kemarin."','',["He wasn't at school yesterday."]),
+q('U07-05','Terjemahkan: "Kami di Malang dua minggu yang lalu."','',['We were in Malang two weeks ago.']),
+q('U07-06','Tanya: "Kamu di mana bulan lalu?"','',['Where were you last month?']),
+q('U07-07','Terjemahkan: "Ayahku sakit selama beberapa hari." (several days)','',['My father was {sick|ill} for several days.']),
+q('U07-08','Lengkapi dengan question tag, tulis utuh.','He was your teacher, ___',["He was your teacher, wasn't he?"]),
+q('U07-09','Terjemahkan pakai question tag: "Mereka tidak ada di sini, kan?"','',["They weren't here, were they?"]),
+q('U07-10','Jawab negatif, lalu betulkan: kamu di rumah.','Were you at the office yesterday?',["No, I {wasn't|was not}. I was {at |}home."],true),
+
+q('U08-01','Terjemahkan: "Apa warna mobil barumu?"','',['What color is your new car?']),
+q('U08-02','Tanya: apakah tas hitam ini milik dia (perempuan)?','',['Does this black bag belong to her?']),
+q('U08-03','Jawab pakai kata ganti milik: punyaku.','Whose umbrella is this?',["{It's|This is|That's|This umbrella is} mine.",'Mine.']),
+q('U08-04','Terjemahkan: "Punyaku biru, punyamu hijau."','',['Mine is blue{.|,|, and|, but} Yours is green.']),
+q('U08-05','Jawab negatif, lalu bilang itu punya dia (laki-laki).','Is this your pen?',["No, {it isn't|it's not}. It's his."],true),
+q('U08-06','Tanya: "Kamu punya saudara laki-laki?"','',['Do you have {a brother|any brothers}?']),
+q('U08-07','Terjemahkan: "Dia (perempuan) tidak punya mobil."','',["She doesn't have a car."]),
+q('U08-08','Terjemahkan: "Buku dan pulpen itu dua-duanya punyaku." (pakai both ... and)','',['Both the book and the pen {are mine|belong to me}.']),
+q('U08-09','Tanya jumlah buku yang dia (laki-laki) punya.','',['How many books does he have?']),
+q('U08-10','Balas "aku juga tidak punya" pakai "either".',"I don't have a bicycle.",["I don't have {one|a bicycle} either."]),
+
+q('U09-01','Jawab gaya Amerika pakai "after" (angka ditulis huruf).','What time is it? (3.20)',["It's twenty {minutes |}after three."]),
+q('U09-02','Jawab pakai "before".','What time is it? (8.45)',["It's {a quarter|fifteen|fifteen minutes} before nine."]),
+q('U09-03','Jawab pakai "half".','What time is it? (10.30)',["It's half {after|past} ten."]),
+q('U09-04','Jawab: beberapa menit lagi jam dua belas.','What time is it?',["It's a few minutes before twelve{| o'clock}."]),
+q('U09-05','Terjemahkan: "Aku biasanya bangun jam enam tepat." (usually, get up)','',["I usually get up at six o'clock."]),
+q('U09-06','Terjemahkan: "Aku mandi sebelum sarapan." (take a bath, breakfast)','',['I take a bath before {|eating |having }breakfast.','Before breakfast, I take a bath.']),
+q('U09-07','Terjemahkan: "Dia (perempuan) bekerja sampai jam lima." (tulis "five")','',["She works until five{| o'clock}."]),
+q('U09-08','Tanya: "Jam berapa kamu pergi tidur?" (go to bed)','',['What time do you go to bed?']),
+q('U09-09','Terjemahkan: "Kami tiba beberapa menit setelah jam tujuh." (arrived, tulis "seven")','',["We arrived a few minutes after seven{| o'clock}."]),
+q('U09-10','Terjemahkan: "Sekarang belum jam sembilan, masih jam delapan empat lima." (angka langsung)','',["{It isn't|It's not} nine o'clock yet{.|,} It's {still |only |}eight forty-five."]),
+
+q('U10-01','Tanya tanggal hari ini.','',["{What's the date today|What's today's date}?"]),
+q('U10-02','Jawab gaya Amerika, tanggal ditulis huruf.',"What's the date today? (24 Desember)",["{It's|Today is} December {|the }twenty-fourth."]),
+q('U10-03','Jawab gaya Inggris (the ... of ...), tulis huruf.',"What's the date today? (1 Mei)",["{It's|Today is} the first of May."]),
+q('U10-04','Tanya tempat lahir lawan bicara.','',['Where were you born?']),
+q('U10-05','Jawab lengkap: Surabaya, tahun 2005.','Where and when were you born?',['I was born in Surabaya in 2005.','I was born in 2005 in Surabaya.']),
+q('U10-06','Jawab: tanggal 17 Agustus 2004 (tulis angka, bulan dulu).','When were you born?',['I was born on August {17|17th}, 2004.']),
+q('U10-07','Terjemahkan: "Adikku lahir bulan Juni." (my brother)','',['My {younger |little |}brother was born in June.']),
+q('U10-08','Terjemahkan: "Masjid itu dibangun pada abad ke-15." (mosque, built)','',['{The|That} mosque was built in the {15th|fifteenth} century.']),
+q('U10-09','Tanya: "Kamu akan ada di mana minggu depan?"','',['Where will you be next week?']),
+q('U10-10','Jawab: tahun depan kamu akan di Jakarta.','Where will you be next year?',['{I will|I\'ll} be in Jakarta{| next year}.','Next year{|,} I will be in Jakarta.']),
+
+q('EXTRA-01','Terjemahkan: "Jangan malu." (shy)','',["Don't be shy."]),
+q('EXTRA-02','Terjemahkan: "Jangan ceroboh waktu menyetir." (careless, when you drive)','',["Don't be careless when you drive."]),
+q('EXTRA-03','Sambung dengan "and so ...": dia (perempuan) juga.','Tom speaks English, ___',['Tom speaks English, and so does she.']),
+q('EXTRA-04','Tulis ulang bagian akhirnya pakai "too".','Tom speaks English, and so does she.',['Tom speaks English, and she does too.']),
+q('EXTRA-05','Terjemahkan: "Aku harus bangun pagi besok." (get up early, pakai will)','',['I will have to get up early tomorrow.',"I'll have to get up early tomorrow."]),
+q('EXTRA-06','Terjemahkan: "Kamu akan bisa berbahasa Inggris dengan baik." (speak, well)','',["{You will|You'll} be able to speak English well."]),
+q('EXTRA-07','Jadikan negatif.','She will be able to come.',["She {won't|will not} be able to come."]),
+q('EXTRA-08','Tambahkan question tag, tulis utuh.','He knows where she lives, ___',["He knows where she lives, doesn't he?"]),
+q('EXTRA-09','Tambahkan question tag, tulis utuh.','You remember what I said, ___',["You remember what I said, don't you?"]),
+q('EXTRA-10','Terjemahkan: "Dia (perempuan) tahu kapan kita akan datang, kan?" (we will come)','',["She knows when {we will|we'll} come, doesn't she?"])
+];
+
+// catatan grammar per soal, urutannya U01-01 sampai U01-10, dst.
+const NOTES={
+U01:['Pagi = Good morning. Mr. diikuti nama belakang. Tanya kabar: How + are + you.','Siang sampai sore = Good afternoon. Perempuan menikah = Mrs.','Jawab kabar pakai "very well", lalu balik tanya "And you?".','Orang ketiga tunggal pakai is: How is your mother?','she + is. "pretty well" = lumayan baik.','Yes/no question: be ditaruh di depan subjek (Are you...?).','Jawaban negatif: No, I\'m not. Nggak ada bentuk "amn\'t".','Good-bye buat pamit. "See you" langsung diikuti keterangan waktu.','"See you later" tanpa preposisi.','Datang malam = Good evening. Good night cuma buat pamit.'],
+U02:['Perintah pakai V1 tanpa subjek. Dua perintah disambung "and".','Larangan: Don\'t + V1. "please" boleh di depan atau belakang.','Let\'s + V1, tanpa "to".','It\'s time to + V1.','Pertanyaan "Do you...?" dijawab pakai do, bukan am.','Perintah: V1 langsung. "Now" menandai giliran berikutnya.','Perintah: V1. Stand up = berdiri, close = tutup.','Don\'t + V1 + keterangan tempat.','Do + subjek + V1. "understand" bukan diawali Are.','Perintah positif V1, larangan Don\'t + V1.'],
+U03:['Benda tunggal wajib pakai artikel: a chair.','"umbrella" bunyi awalnya vokal, jadi an.','Tanya: Is + that + a + benda?','Negatif: isn\'t. Kalimat pembetulnya: It\'s a + benda.','Where + is + the + benda?','under = di bawah. Benda tertentu pakai the.','There\'s + a/an + benda + tempat. apple pakai an.','Lantai pakai on + the + bilangan bertingkat (third).','Ruangan pakai in room + nomor, tanpa the.','What\'s + on + tempat? on = di atas permukaan.'],
+U04:['that jadi those, box jadi boxes, is jadi are.','this jadi these, artikel an hilang di bentuk jamak.','Benda jamak: Where are...?','Benda jamak diganti "they". They\'re = they are (bukan their).','Jawab singkat pakai they + aren\'t, walau ditanya "those".','"you and Dodi" dijawab "we". Jawaban positif nggak disingkat.','those + aren\'t + our + benda jamak.','There are + angka + benda berakhiran s.','people itu jamak, jadi pakai are dan doctors tanpa a.','policeman jadi policemen, artikel a hilang.'],
+U05:['Profesi tunggal wajib pakai a/an.','Subjek jamak: are + nurses, tanpa a.','What does + she + do? Setelah does, kata kerjanya V1.','Milik orang: nama + \'s + benda.','their = milik mereka (beda dengan there dan they\'re).','"an old friend of mine": old bunyi vokal, mine bukan me.','our = milik kami, their = milik mereka.','Ann\'s brother, bukan "brother Ann".','son jadi sons, is jadi are, a/an hilang.','his wife\'s name: kepemilikan bisa dirangkai.'],
+U06:['Pola kenalan: nama lawan bicara, this is + nama.','"How do you do?" itu sapaan, lanjutkan dengan "pleased to meet you".','"How do you do?" dibalas dengan kalimat yang sama.','Excuse me dipakai buat menyela atau mulai bertanya.','"Pardon me?" = minta diulang.','Thank you ... for + benda.','You\'re = you are. "Your" artinya milikmu.','Balasan tetap: Not at all.','too ditaruh di akhir kalimat positif.','want/would like + orang + to + V1.'],
+U07:['Hari diawali Today is + nama hari.','Kemarin pakai bentuk lampau: was.','Bulan sekarang dan depan pakai is.','Lampau negatif he/she/it: wasn\'t.','we + were. "ago" ditaruh setelah lama waktunya.','Where + were + you + waktu lampau?','Lampau: was. "for" + lamanya.','Kalimat positif, tag-nya negatif: wasn\'t he?','Kalimat negatif, tag-nya positif: were they?','I + was. Di rumah = at home, tanpa the.'],
+U08:['What color is + benda? Urutan: your, new, car.','Does + subjek + belong to + orang. Setelah does, belong tanpa s.','mine sudah berarti "punyaku", nggak diikuti benda.','mine dan yours berdiri sendiri, tanpa apostrof.','his dipakai tanpa benda di belakangnya.','Do you have + a/an + benda?','He/she negatif: doesn\'t have (bukan has).','Both A and B diikuti kata kerja jamak.','How many + benda jamak + does he have?','Kalimat negatif pakai either, bukan too.'],
+U09:['menit + after + jam. 3.20 = twenty after three.','menit menuju jam berikutnya + before. 8.45 = a quarter before nine.','half after ten = 10.30.','a few (bukan few) + minutes before + jam.','usually ditaruh sebelum kata kerja. Jam pakai at.','before + klausa atau kata benda. take a bath = mandi.','she + works. until = sampai.','What time + do + you + V1?','arrive lampau = arrived. a few minutes after + jam.','yet dipakai di akhir kalimat negatif.'],
+U10:['What\'s the date today? (date = tanggal, day = hari).','Gaya Amerika: bulan lalu tanggal bertingkat.','Gaya Inggris: the + bertingkat + of + bulan.','born selalu pakai were/was: Where were you born?','in + kota, in + tahun. "was born", bukan "born" saja.','Tanggal lengkap pakai on.','Bulan tanpa tanggal pakai in.','in the + bertingkat + century. Dibangun = was built.','Where + will + you + be?','will + be (V1), bukan "will are".'],
+EXTRA:['Larangan + kata sifat: Don\'t be + adjective.','Don\'t be + adjective, lalu klausa waktu.','and so + does + subjek. does mengikuti "speaks".','subjek + does too.','will have to + V1 (bukan "will must").','will be able to + V1 (bukan "will can").','will not = won\'t, ditaruh sebelum be able to.','Tag ikut kalimat utama (He knows), bukan anak kalimat.','Tag ikut "You remember": don\'t you?','Tag ikut "She knows": doesn\'t she?']
+};
+BANK.forEach(i=>i.note=NOTES[i.unit][Number(i.id.split('-')[1])-1]);
+
+const UNITS={U01:'Sapaan & pamitan',U02:'Perintah di kelas',U03:'Benda & lokasi (tunggal)',U04:'Benda & orang (jamak)',U05:'Profesi & keluarga',U06:'Kenalan & basa-basi',U07:'Hari, bulan, was/were',U08:'Milik & have',U09:'Jam & rutinitas',U10:'Tanggal & kelahiran',EXTRA:'Catatan kelas'};
+const KEY='english900-drill-v2';
+const fresh=()=>({level:{},wrong:[],daily:{}});
+let store=fresh();
+try{store=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY))||{});}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}};
+
+let filter='ALL',size='10',session=null;
+const app=document.getElementById('app');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+
+const FULL={"we're":'we are',"we'll":'we will',"won't":'will not',"i'd":'i would',"what's":'what is',"where's":'where is',"that's":'that is',"there's":'there is',"how's":'how is',"it's":'it is',"i'm":'i am',"i'll":'i will',"she'll":'she will',"he'll":'he will',"he's":'he is',"she's":'she is',"you're":'you are',"they're":'they are',"today's":'today is',"tomorrow's":'tomorrow is',"don't":'do not',"doesn't":'does not',"isn't":'is not',"aren't":'are not',"wasn't":'was not',"weren't":'were not',"let's":'let us'};
+function norm(t,strict){
+  let s=String(t).toLowerCase()
+    .replace(/[\u2018\u2019\u02BC`´]/g,"'")
+    .replace(/\b(mr|mrs)\./g,'$1')
+    .replace(/good[- ]bye/g,'goodbye')
+    .replace(/-/g,' ')
+    .replace(/\s*[,;:]\s*/g,' ')
+    .replace(/[.?!]+(?=\s|$)/g,' ')
+    .replace(/\s+/g,' ').trim();
+  s=s.trim();
+  if(!strict) s=s.split(' ').map(w=>FULL[w]||w).join(' ');
+  return s;
+}
+const isRight=(item,text)=>item.a.some(a=>norm(a,item.strict)===norm(text,item.strict));
+
+const inFilter=item=>filter==='ALL'?item.unit!=='EXTRA':item.unit===filter;
+const pool=()=>BANK.filter(inFilter);
+const wrongPool=()=>pool().filter(i=>store.wrong.includes(i.id));
+
+function chips(list,current,group){
+  return list.map(([v,label])=>`<button class="chip small" data-${group}="${v}" aria-pressed="${v===current}">${label}</button>`).join('');
+}
+
+function home(){
+  session=null;
+  const d=store.daily[today()]||{ok:0,total:0};
+  const n=size==='wrong'?wrongPool().length:size==='all'?pool().length:Math.min(Number(size),pool().length);
+  const filters=[['ALL','Semua Unit (U01–U10)'],...Object.keys(UNITS).map(u=>[u,u==='EXTRA'?'EXTRA (Catatan Kelas)':u])];
+  const rows=Object.entries(UNITS).map(([u,name])=>{
+    const items=BANK.filter(i=>i.unit===u);
+    const typed=items.filter(i=>store.level[i.id]===1).length;
+    return `<div class="unit"><span class="mono">${u}</span><div><small>${name}</small><div class="bar" role="img" aria-label="${u}: ${typed} dikuasai"><i style="width:${typed/items.length*100}%"></i></div></div><span class="mono right">${typed}/${items.length}</span></div>`;
+  }).join('');
+  app.innerHTML=`
+  <section class="card target">
+    <div class="row between"><h2>Skor hari ini</h2><span class="mono">${d.ok}/${d.total} benar · ${d.total?Math.round(d.ok/d.total*100):0}%</span></div>
+  </section>
+  <section class="card">
+    <h2>Mau latihan apa</h2>
+    <div class="row">${chips(filters,filter,'filter')}</div>
+    <h2 style="margin-top:16px">Berapa soal</h2>
+    <div class="row">${chips([['10','10'],['20','20'],['all','Semua di filter ini'],['wrong',`Ulangi yg salah (${wrongPool().length})`]],size,'size')}</div>
+    <div class="row" style="margin-top:16px">
+      <button class="primary" data-act="start" ${n?'':'disabled'}>Gas, ${n} soal</button>
+      <button data-act="shuffleAll">Acak semua</button>
+    </div>
+    ${n?'':'<p>Belum ada yang salah di filter ini.</p>'}
+  </section>
+  <section class="card">
+    <h2>Progres</h2>
+    ${rows}
+    <button class="small" data-act="reset">Reset riwayat</button>
+  </section>`;
+}
+
+function start(list){
+  if(!list.length) return;
+  session={list:shuffle(list),i:0,ok:0,missed:[]};
+  question();
+}
+
+function question(){
+  const s=session,item=s.list[s.i];
+  s.done=false;
+  app.innerHTML=`
+  <div class="row between mono"><span>${item.id}</span><span>${s.i+1}/${s.list.length} · benar ${s.ok}</span></div>
+  <div class="bar"><i style="width:${s.i/s.list.length*100}%"></i></div>
+  <section class="card target">
+    <div>${esc(item.p)}</div>
+    ${item.s?`<div class="sentence">${esc(item.s)}</div>`:''}
+    <input id="answer" type="text" aria-label="Jawaban" placeholder="tulis kalimat lengkapnya…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <div id="fb" aria-live="polite"></div>
+    <div class="row between">
+      <button class="primary" id="go" data-act="check">Cek</button>
+      <button class="small" data-act="home">Udahan dulu</button>
+    </div>
+  </section>`;
+  document.getElementById('answer').focus();
+}
+
+// bandingin kata per kata dengan variasi kunci yang paling mirip
+function diff(x,y){
+  const t=Array.from({length:x.length+1},()=>Array(y.length+1).fill(0));
+  for(let i=x.length-1;i>=0;i--) for(let j=y.length-1;j>=0;j--)
+    t[i][j]=x[i]===y[j]?t[i+1][j+1]+1:Math.max(t[i+1][j],t[i][j+1]);
+  const mine=[],key=[];let i=0,j=0;
+  while(i<x.length||j<y.length){
+    if(i<x.length&&j<y.length&&x[i]===y[j]){mine.push([x[i++],true]);key.push([y[j++],true]);}
+    else if(j>=y.length||(i<x.length&&t[i+1][j]>=t[i][j+1])) mine.push([x[i++],false]);
+    else key.push([y[j++],false]);
+  }
+  return {mine,key,score:2*t[0][0]/(x.length+y.length||1)};
+}
+const oneOff=(a,b)=>{
+  if(Math.abs(a.length-b.length)>1) return false;
+  let i=0;while(i<a.length&&a[i]===b[i]) i++;
+  return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i);
+};
+function diagnose(item,given,d){
+  const extra=d.mine.filter(w=>!w[1]).map(w=>w[0]),miss=d.key.filter(w=>!w[1]).map(w=>w[0]);
+  const all=extra.concat(miss),has=list=>all.some(w=>list.includes(w)),out=[];
+  if(item.strict&&/^\s*yes\b.*['’](m|re|s)\b/i.test(given)) out.push('Jawaban singkat positif nggak boleh disingkat: "Yes, I am", bukan "Yes, I\'m".');
+  if(extra.length&&extra.slice().sort().join()===miss.slice().sort().join()) out.push('Katanya sudah pas, urutannya yang salah.');
+  extra.forEach(e=>miss.forEach(m=>{
+    if(e+'s'===m||e+'es'===m) out.push(`"${e}" harusnya "${m}": akhiran s/es ketinggalan (jamak, atau kata kerja he/she/it).`);
+    else if(m+'s'===e||m+'es'===e) out.push(`"${e}" harusnya "${m}": s/es-nya kelebihan.`);
+    else if(e!==m&&e.length>3&&m.length>3&&oneOff(e,m)) out.push(`Cek ejaan: "${e}" → "${m}".`);
+  }));
+  if(has(['a','an','the'])) out.push('Artikel (a / an / the) belum pas. a/an buat satu benda yang belum spesifik, an sebelum bunyi vokal.');
+  if(has(['am','is','are','was','were'])) out.push('Cek to be: I am/was, he/she/it is/was, you/we/they are/were.');
+  if(has(['do','does','did'])) out.push('Cek kata bantu: do buat I/you/we/they, does buat he/she/it, sesudahnya V1.');
+  if(has(['in','on','at','under','to','of','for'])) out.push('Cek preposisinya.');
+  return [...new Set(out)].slice(0,3);
+}
+function correction(item,given){
+  const words=t=>norm(t,item.strict).split(' ');
+  const x=words(given);
+  let best=null;
+  item.a.forEach(a=>{const d=diff(x,words(a));if(!best||d.score>best.score) best={...d,text:a};});
+  const mark=(list,tag)=>list.map(([w,same])=>same?esc(w):`<${tag}>${esc(w)}</${tag}>`).join(' ');
+  const tips=best.score<0.4?['Jawabannya masih jauh dari pola yang diminta.']:diagnose(item,given,best);
+  return `<div class="feedback bad"><strong>Meleset.</strong>
+    <div>Ditulis: ${mark(best.mine,'del')}</div>
+    <div>Harusnya: ${mark(best.key,'ins')}</div>
+    <div class="sentence">${esc(best.text)}</div>
+    ${tips.map(t=>`<div>${esc(t)}</div>`).join('')}
+    <div><strong>Pola:</strong> ${esc(item.note)}</div></div>`;
+}
+
+function check(){
+  const s=session,item=s.list[s.i];
+  const input=document.getElementById('answer');
+  const given=input.value.trim();
+  if(!given) return;
+  s.done=true;
+  const ok=isRight(item,given);
+  const day=store.daily[today()]||(store.daily[today()]={ok:0,total:0});
+  day.total++;
+  store.wrong=store.wrong.filter(id=>id!==item.id);
+  if(ok){
+    s.ok++;day.ok++;
+    store.level[item.id]=1;
+  }else{
+    s.missed.push(item);
+    store.level[item.id]=0;
+    store.wrong.push(item.id);
+  }
+  save();
+  input.disabled=true;
+  document.getElementById('fb').innerHTML=ok
+    ?`<div class="feedback"><strong>Bener.</strong> Kunci: ${esc(item.a[0])}<br>${esc(item.note)}</div>`
+    :correction(item,given);
+  const go=document.getElementById('go');
+  go.textContent='Lanjut';go.dataset.act='next';go.focus();
+}
+
+function next(){
+  session.i++;
+  if(session.i<session.list.length) question(); else result();
+}
+
+function result(){
+  const s=session;
+  app.innerHTML=`
+  <section class="card target">
+    <h2>Kelar</h2>
+    <p class="mono">${s.ok}/${s.list.length} benar · ${Math.round(s.ok/s.list.length*100)}%</p>
+    ${s.missed.length?'<p>Yang masih bolong:</p>'+s.missed.map(i=>`<div class="feedback bad"><span class="mono">${i.id}</span><br>${esc(i.a[0])}</div>`).join(''):'<p>Bersih, nggak ada yang salah.</p>'}
+    <div class="row">
+      ${s.missed.length?'<button class="primary" data-act="retry">Ulangi yg salah</button>':''}
+      <button data-act="home">Balik ke menu</button>
+    </div>
+  </section>`;
+}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b) return;
+  const {filter:f,size:z,act}=b.dataset;
+  if(f){filter=f;home();}
+  else if(z){size=z;home();}
+  else if(act==='start'){
+    const list=size==='wrong'?wrongPool():pool();
+    start(size==='10'||size==='20'?shuffle(list).slice(0,Number(size)):list);
+  }
+  else if(act==='shuffleAll'){filter='ALL';size='all';start(pool());}
+  else if(act==='check') check();
+  else if(act==='next') next();
+  else if(act==='retry') start(session.missed);
+  else if(act==='home') home();
+  else if(act==='reset'){
+    if(confirm('Hapus semua progres, skor, dan daftar salah?')){store=fresh();save();home();}
+  }
+});
+
+document.addEventListener('keydown',e=>{
+  if(!session||session.i>=session.list.length||e.repeat) return;
+  if(e.key==='Enter'){
+    if(e.target.closest('a,button:not(#go)')) return;
+    e.preventDefault();
+    session.done?next():check();
+  }
+});
+
+home();
+</script>
+</body>
+</html>
